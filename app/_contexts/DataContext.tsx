@@ -48,6 +48,7 @@ type Standings = {
   player: number;
   currentPhase: number;
   points: number;
+  completedPhases?: number[];
 }[];
 
 type Result = Standings[number] & { name: string; place: number };
@@ -146,6 +147,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         player: number,
         currentPhase: 1,
         points: 0,
+        ...(data.settings.phaseOrderChoice === "free-choice"
+          ? { completedPhases: [] }
+          : {}),
       })),
     );
     updateData("rounds", [
@@ -244,6 +248,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateStandings = useCallback(() => {
+    let shouldFinish = false;
+
     const newStandings = data.standings.map((standing) => {
       const playerScores = data.rounds.flatMap((round) =>
         round.score.filter((score) => score.player === standing.player),
@@ -254,6 +260,32 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         0,
       );
 
+      if (data.settings.phaseOrderChoice === "free-choice") {
+        const completedPhases = [
+          ...new Set(
+            playerScores
+              .filter((score) => score.phaseCompleted)
+              .map((score) => score.phase),
+          ),
+        ];
+
+        const currentPhase = completedPhases.length + 1;
+
+        if (
+          data.settings.phases.length > 0 &&
+          completedPhases.length >= data.settings.phases.length
+        ) {
+          shouldFinish = true;
+        }
+
+        return {
+          ...standing,
+          points: totalPoints,
+          currentPhase,
+          completedPhases,
+        };
+      }
+
       const currentPhase =
         Math.max(
           0,
@@ -263,7 +295,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         ) + 1;
 
       if (currentPhase > data.settings.phases.length) {
-        setIsFinished(true);
+        shouldFinish = true;
       }
 
       return {
@@ -273,6 +305,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       };
     });
 
+    if (shouldFinish) setIsFinished(true);
     updateData("standings", newStandings);
   }, [setIsFinished, updateData, data.settings, data.standings, data.rounds]);
 

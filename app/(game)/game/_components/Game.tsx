@@ -11,7 +11,7 @@ import Heading from "@/app/_ui/Heading";
 
 export default function Game() {
   const {
-    settings: { players },
+    settings: { players, phaseOrderChoice },
     currentRound,
     standings,
     addRoundScore,
@@ -23,7 +23,10 @@ export default function Game() {
       addRoundScore({
         player: player.number,
         phaseCompleted: false,
-        phase: standings.find((s) => s.player === player.number)!.currentPhase,
+        phase:
+          phaseOrderChoice === "free-choice"
+            ? 0
+            : standings.find((s) => s.player === player.number)!.currentPhase,
         points: 0,
       });
     });

@@ -19,13 +19,17 @@ const ERROR_MESSAGES = {
   MAX_ONE_PLAYER_ZERO_POINTS: {
     message: "Er mag maximaal 1 speler zijn met 0 punten.",
   },
+  PHASE_REQUIRED: {
+    message:
+      "Als een speler de fase heeft behaald, moet deze een fase selecteren.",
+  },
 };
 
 export default function AddPoints() {
   const [errors, setErrors] = useState<{ message: string }[]>([]);
   const {
     currentRound,
-    settings: { players },
+    settings: { players, phaseOrderChoice },
     rounds,
     nextRound,
   } = useData();
@@ -36,6 +40,13 @@ export default function AddPoints() {
 
     const currentRoundScores =
       rounds.find((r) => r.round === currentRound)?.score || [];
+
+    if (
+      phaseOrderChoice === "free-choice" &&
+      currentRoundScores.some((s) => s.phaseCompleted && s.phase === 0)
+    ) {
+      newErrors.push(ERROR_MESSAGES.PHASE_REQUIRED);
+    }
 
     if (currentRoundScores.filter((s) => s.phaseCompleted).length === 0) {
       newErrors.push(ERROR_MESSAGES.MIN_ONE_PLAYER_PHASE_COMPLETED);

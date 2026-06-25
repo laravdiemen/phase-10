@@ -18,27 +18,53 @@ type AddPlayerPointsProps = {
 };
 
 export default function AddPlayerPoints({ player }: AddPlayerPointsProps) {
-  const { standings, addRoundScore } = useData();
+  const {
+    standings,
+    settings: { phases, phaseOrderChoice },
+    addRoundScore,
+  } = useData();
+
   const [phaseCompleted, setPhaseCompleted] = useState("no");
   const [points, setPoints] = useState(0);
+  const [selectedPhase, setSelectedPhase] = useState(0);
+
+  const standing = standings.find((s) => s.player === player.number)!;
+  const availablePhases =
+    phaseOrderChoice === "free-choice"
+      ? phases.filter((p) => !standing.completedPhases?.includes(p.number))
+      : [];
+
+  const color = COLORS_ORDER[
+    (player.number - 1) % COLORS_ORDER.length
+  ] as ColorVariant;
+
+  const updateRoundScore = (
+    completed: string,
+    points: number,
+    phase: number,
+  ) => {
+    addRoundScore({
+      player: player.number,
+      phaseCompleted: completed === "yes",
+      phase: phaseOrderChoice === "free-choice" ? phase : standing.currentPhase,
+      points: points,
+    });
+  };
 
   const handleOnChangePhaseCompleted = (value: string) => {
     setPhaseCompleted(value);
-    updateRoundScore(value, points);
+    updateRoundScore(value, points, selectedPhase);
   };
 
   const handleOnChangePoints = (value: string) => {
     setPoints(Number(value));
-    updateRoundScore(phaseCompleted, Number(value));
+    updateRoundScore(phaseCompleted, Number(value), selectedPhase);
   };
 
-  const updateRoundScore = (phaseCompleted: string, points: number) => {
-    addRoundScore({
-      player: player.number,
-      phaseCompleted: phaseCompleted === "yes",
-      phase: standings.find((s) => s.player === player.number)!.currentPhase,
-      points: points,
-    });
+  const handleOnChangePhase = (value: string) => {
+    const phase = Number(value);
+    setSelectedPhase(phase);
+    updateRoundScore(phaseCompleted, points, phase);
   };
 
   return (
@@ -52,13 +78,25 @@ export default function AddPlayerPoints({ player }: AddPlayerPointsProps) {
             handleOnChange={handleOnChangePhaseCompleted}
             name={`phase-completed-${player.number}`}
             selectedValue={phaseCompleted}
-            variant={
-              COLORS_ORDER[
-                (player.number - 1) % COLORS_ORDER.length
-              ] as ColorVariant
-            }
+            variant={color}
           />
         </fieldset>
+
+        {phaseOrderChoice === "free-choice" && phaseCompleted === "yes" && (
+          <fieldset>
+            <legend className="mb-1 font-medium">Welke fase?</legend>
+            <RadioGroup
+              choices={availablePhases.map((p) => ({
+                value: String(p.number),
+                label: `Fase ${p.number}`,
+              }))}
+              handleOnChange={handleOnChangePhase}
+              name={`phase-select-${player.number}`}
+              selectedValue={String(selectedPhase)}
+              variant={color}
+            />
+          </fieldset>
+        )}
 
         <Input
           handleOnChange={handleOnChangePoints}

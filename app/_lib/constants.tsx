@@ -26,7 +26,6 @@ export const PHASE_CHOICES: RadioChoice<PhaseChoices>[] = [
   },
 ];
 
-// TODO: Currently free-choice is not yet implemented, but it will be in the future.
 export const PHASE_ORDER_CHOICES: RadioChoice<PhaseOrderChoices>[] = [
   {
     value: "normal",
@@ -36,10 +35,10 @@ export const PHASE_ORDER_CHOICES: RadioChoice<PhaseOrderChoices>[] = [
     value: "random",
     label: "Willekeurig",
   },
-  // {
-  //   value: "free-choice",
-  //   label: "Vrije keuze",
-  // },
+  {
+    value: "free-choice",
+    label: "Vrije keuze",
+  },
 ];
 
 export const PHASE_COMPLETED_CHOICES: RadioChoice[] = [

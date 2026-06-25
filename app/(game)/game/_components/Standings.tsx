@@ -8,7 +8,7 @@ import Heading from "@/app/_ui/Heading";
 
 export default function Standings() {
   const {
-    settings: { players },
+    settings: { players, phaseOrderChoice, phases },
     rounds,
     standings,
   } = useData();
@@ -42,7 +42,9 @@ export default function Standings() {
                 )}
               </span>
               <span className="text-sm text-stone-500">
-                Fase {standing.currentPhase}
+                {phaseOrderChoice === "free-choice"
+                  ? `${standing.completedPhases?.length || 0} van de ${phases.length} fasen behaald`
+                  : `Fase ${standing.currentPhase}`}
               </span>
             </div>
 
